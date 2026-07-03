@@ -1,0 +1,17 @@
+export const destinations: Record<string, { koName: string; countryName: string; emoji: string }> = {
+  NRT: { koName: '도쿄', countryName: '일본', emoji: '🗼' },
+  TYO: { koName: '도쿄', countryName: '일본', emoji: '🗼' },
+  KIX: { koName: '오사카', countryName: '일본', emoji: '🏯' },
+  FUK: { koName: '후쿠오카', countryName: '일본', emoji: '🍜' },
+  CTS: { koName: '삿포로', countryName: '일본', emoji: '❄️' },
+  BKK: { koName: '방콕', countryName: '태국', emoji: '🛕' },
+  DAD: { koName: '다낭', countryName: '베트남', emoji: '🏝️' },
+  HAN: { koName: '하노이', countryName: '베트남', emoji: '🍲' },
+  TPE: { koName: '타이베이', countryName: '대만', emoji: '🥟' },
+  HKG: { koName: '홍콩', countryName: '홍콩', emoji: '🌆' },
+  SIN: { koName: '싱가포르', countryName: '싱가포르', emoji: '🦁' },
+  CEB: { koName: '세부', countryName: '필리핀', emoji: '🌴' },
+  DPS: { koName: '발리', countryName: '인도네시아', emoji: '🌺' },
+  MFM: { koName: '마카오', countryName: '마카오', emoji: '🎰' },
+  KUL: { koName: '쿠알라룸푸르', countryName: '말레이시아', emoji: '🕌' },
+};

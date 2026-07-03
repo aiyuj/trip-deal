@@ -23,7 +23,12 @@ describe('mrtPost', () => {
 
   it('throws MrtApiError on HTTP error', async () => {
     vi.stubGlobal('fetch', mockFetch(429, {}));
-    await expect(mrtPost('/v1/x', {}, 0)).rejects.toBeInstanceOf(MrtApiError);
+    await expect(mrtPost('/v1/x', {}, 0)).rejects.toMatchObject({ status: 429 });
+  });
+
+  it('throws MrtApiError when envelope result.status indicates error on HTTP 200', async () => {
+    vi.stubGlobal('fetch', mockFetch(200, { data: null, result: { status: 400, message: 'bad request' } }));
+    await expect(mrtPost('/v1/x', {}, 0)).rejects.toMatchObject({ status: 400 });
   });
 
   it('throws when API key is missing', async () => {

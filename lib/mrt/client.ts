@@ -24,7 +24,8 @@ export async function mrtPost<T>(path: string, body: unknown, revalidate: number
 
   if (!res.ok) throw new MrtApiError(res.status, `MRT ${path} failed with ${res.status}`);
   const json = (await res.json()) as Envelope<T>;
-  const status = json.result?.status ?? 200;
-  if (status >= 400) throw new MrtApiError(status, json.result?.message ?? 'MRT error');
+  if (json.result && json.result.status !== 200) {
+    throw new MrtApiError(json.result.status, json.result.message ?? 'MRT error');
+  }
   return json.data;
 }

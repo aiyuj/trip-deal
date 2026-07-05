@@ -1,9 +1,11 @@
 import { notFound } from 'next/navigation';
 import { getCalendarWindow } from '@/lib/mrt/flights';
+import { searchAccommodation } from '@/lib/mrt/accommodation';
 import { destinations } from '@/data/destinations';
 import { seasons } from '@/data/seasons';
 import { PriceChart } from '@/components/PriceChart';
 import { SeasonBadge } from '@/components/SeasonBadge';
+import { ProductList } from '@/components/ProductList';
 import { formatKRW, formatDateRange } from '@/lib/format';
 
 export const revalidate = 43200;
@@ -18,6 +20,12 @@ export default async function Detail({ params }: { params: Promise<{ iata: strin
 
   const cheapest = deals.length ? deals.reduce((a, b) => (a.price < b.price ? a : b)) : null;
   const name = dest?.koName ?? iata;
+
+  let stays: Awaited<ReturnType<typeof searchAccommodation>> = [];
+  if (dest?.regionId && cheapest?.returnDate) {
+    try { stays = await searchAccommodation(dest.regionId, cheapest.departureDate, cheapest.returnDate); }
+    catch { stays = []; }
+  }
 
   return (
     <main className="mx-auto max-w-2xl p-4">
@@ -34,7 +42,14 @@ export default async function Detail({ params }: { params: Promise<{ iata: strin
         <h2 className="mb-1 text-sm font-semibold text-slate-600">언제 싸지 (180일 최저가)</h2>
         <PriceChart deals={deals} />
       </section>
-      {/* Task 8: 숙소/투어 · Task 9: 항공권 보러가기 CTA */}
+      {stays.length > 0 && (
+        <section className="mt-6">
+          <h2 className="mb-2 text-sm font-semibold text-slate-600">이 도시 숙소</h2>
+          {/* TODO(Task 9): buildProductLink(id)로 교체 예정 — lib/affiliate가 아직 없어 임시 링크 사용 */}
+          <ProductList accommodations={stays} linkFor={id => `https://www.myrealtrip.com/offers/${id}`} />
+        </section>
+      )}
+      {/* Task 9: 항공권 보러가기 CTA */}
     </main>
   );
 }

@@ -1,4 +1,5 @@
 import { notFound } from 'next/navigation';
+import type { Metadata } from 'next';
 import { getCalendarWindow } from '@/lib/mrt/flights';
 import { searchAccommodation } from '@/lib/mrt/accommodation';
 import { destinations } from '@/data/destinations';
@@ -11,6 +12,13 @@ import { buildProductLink, buildFlightLink } from '@/lib/affiliate';
 import { formatKRW, formatDateRange } from '@/lib/format';
 
 export const revalidate = 43200;
+
+export async function generateMetadata({ params }: { params: Promise<{ iata: string }> }): Promise<Metadata> {
+  const iata = (await params).iata.toUpperCase();
+  const d = destinations[iata];
+  const name = d?.koName ?? iata;
+  return { title: `서울출발 ${name} 항공권 최저가`, description: `인천(ICN)에서 ${name} 왕복 항공권 최저가와 언제 가면 싼지, 추천 숙소를 한눈에.` };
+}
 
 // Next 15+: params는 Promise → await 필수
 export default async function Detail({ params }: { params: Promise<{ iata: string }> }) {
@@ -35,6 +43,12 @@ export default async function Detail({ params }: { params: Promise<{ iata: strin
 
   return (
     <main className="mx-auto max-w-2xl p-4">
+      {cheapest && (
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({
+          '@context': 'https://schema.org', '@type': 'Offer', priceCurrency: 'KRW', price: cheapest.price,
+          itemOffered: { '@type': 'Trip', name: `서울-${name} 왕복 항공권` },
+        }) }} />
+      )}
       <h1 className="text-2xl font-bold">{dest?.emoji ?? '✈️'} {name}</h1>
       {(seasons[iata] ?? []).length > 0 && (
         <div className="mt-2 flex gap-1">{(seasons[iata] ?? []).map(t => <SeasonBadge key={t.label} tag={t} />)}</div>

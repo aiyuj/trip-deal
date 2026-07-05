@@ -6,6 +6,8 @@ import { seasons } from '@/data/seasons';
 import { PriceChart } from '@/components/PriceChart';
 import { SeasonBadge } from '@/components/SeasonBadge';
 import { ProductList } from '@/components/ProductList';
+import { OutboundLink } from '@/components/OutboundLink';
+import { buildProductLink, buildFlightLink } from '@/lib/affiliate';
 import { formatKRW, formatDateRange } from '@/lib/format';
 
 export const revalidate = 43200;
@@ -27,6 +29,10 @@ export default async function Detail({ params }: { params: Promise<{ iata: strin
     catch { stays = []; }
   }
 
+  const flightHref = cheapest?.returnDate
+    ? await buildFlightLink(iata, cheapest.departureDate, cheapest.returnDate)
+    : 'https://www.myrealtrip.com/air';
+
   return (
     <main className="mx-auto max-w-2xl p-4">
       <h1 className="text-2xl font-bold">{dest?.emoji ?? '✈️'} {name}</h1>
@@ -45,11 +51,12 @@ export default async function Detail({ params }: { params: Promise<{ iata: strin
       {stays.length > 0 && (
         <section className="mt-6">
           <h2 className="mb-2 text-sm font-semibold text-slate-600">이 도시 숙소</h2>
-          {/* TODO(Task 9): buildProductLink(id)로 교체 예정 — lib/affiliate가 아직 없어 임시 링크 사용 */}
-          <ProductList accommodations={stays} linkFor={id => `https://www.myrealtrip.com/offers/${id}`} />
+          <ProductList accommodations={stays} linkFor={id => buildProductLink(id)} />
         </section>
       )}
-      {/* Task 9: 항공권 보러가기 CTA */}
+      <div className="mt-6">
+        <OutboundLink href={flightHref} label={`${name} 항공권 보러가기 →`} eventName="flight_outbound" />
+      </div>
     </main>
   );
 }

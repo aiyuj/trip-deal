@@ -1,0 +1,14 @@
+'use client';
+
+export function OutboundLink({ href, label, eventName }: { href: string; label: string; eventName: string }) {
+  const onClick = () => {
+    // Vercel Analytics / GA custom event (Task 10에서 스크립트 주입). window.va가 없으면 무시.
+    (window as unknown as { va?: (e: string, n: string, p?: object) => void }).va?.('event', eventName, { href });
+  };
+  return (
+    <a href={href} target="_blank" rel="nofollow sponsored noopener" onClick={onClick}
+      className="block rounded-2xl bg-blue-600 py-3 text-center font-semibold text-white">
+      {label}
+    </a>
+  );
+}

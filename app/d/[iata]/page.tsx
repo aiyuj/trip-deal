@@ -1,6 +1,6 @@
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
-import { getCalendarWindow } from '@/lib/mrt/flights';
+import { getCalendarWindow, ORIGIN } from '@/lib/mrt/flights';
 import { searchAccommodation } from '@/lib/mrt/accommodation';
 import { destinations } from '@/data/destinations';
 import { seasons } from '@/data/seasons';
@@ -8,7 +8,7 @@ import { PriceChart } from '@/components/PriceChart';
 import { SeasonBadge } from '@/components/SeasonBadge';
 import { ProductList } from '@/components/ProductList';
 import { OutboundLink } from '@/components/OutboundLink';
-import { buildProductLink, buildFlightLink } from '@/lib/affiliate';
+import { buildProductLink, buildFlightLink, flightHomeFallbackUrl } from '@/lib/affiliate';
 import { formatKRW, formatDateRange } from '@/lib/format';
 
 export const revalidate = 43200;
@@ -25,7 +25,7 @@ export default async function Detail({ params }: { params: Promise<{ iata: strin
   const iata = (await params).iata.toUpperCase();
   const dest = destinations[iata];
   let deals: Awaited<ReturnType<typeof getCalendarWindow>> = [];
-  try { deals = await getCalendarWindow('ICN', iata, 5); } catch { deals = []; }
+  try { deals = await getCalendarWindow(ORIGIN, iata, 5); } catch { deals = []; }
   if (!dest && deals.length === 0) notFound();
 
   const cheapest = deals.length ? deals.reduce((a, b) => (a.price < b.price ? a : b)) : null;
@@ -39,7 +39,7 @@ export default async function Detail({ params }: { params: Promise<{ iata: strin
 
   const flightHref = cheapest?.returnDate
     ? await buildFlightLink(iata, cheapest.departureDate, cheapest.returnDate)
-    : 'https://www.myrealtrip.com/air';
+    : flightHomeFallbackUrl();
 
   return (
     <main className="mx-auto max-w-2xl p-4">

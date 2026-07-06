@@ -1,6 +1,8 @@
 import { mrtPost } from './client';
 import type { FlightDeal } from './types';
 
+export const ORIGIN = 'ICN';
+
 interface RawDeal {
   fromCity: string; toCity: string; departureDate: string; returnDate: string | null;
   totalPrice: number; averagePrice: number | null; airline: string | null;

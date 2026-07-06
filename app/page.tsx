@@ -1,5 +1,5 @@
 import { Suspense } from 'react';
-import { getBulkLowest } from '@/lib/mrt/flights';
+import { getBulkLowest, ORIGIN } from '@/lib/mrt/flights';
 import { filterAndSortDeals, enrichDeal } from '@/lib/deals';
 import { FilterBar } from '@/components/FilterBar';
 import { DestinationCard } from '@/components/DestinationCard';
@@ -15,7 +15,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
 
   let deals;
   try {
-    const raw = await getBulkLowest('ICN', safePeriod);
+    const raw = await getBulkLowest(ORIGIN, safePeriod);
     deals = filterAndSortDeals(raw, maxPrice).map(enrichDeal);
   } catch {
     deals = null;

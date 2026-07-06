@@ -1,7 +1,7 @@
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import { themes } from '@/data/themes';
-import { getBulkLowest } from '@/lib/mrt/flights';
+import { getBulkLowest, ORIGIN } from '@/lib/mrt/flights';
 import { filterAndSortDeals, enrichDeal } from '@/lib/deals';
 import { DestinationCard } from '@/components/DestinationCard';
 
@@ -18,7 +18,7 @@ export default async function ThemePage({ params }: { params: Promise<{ slug: st
   if (!theme) notFound();
   let deals;
   try {
-    const raw = await getBulkLowest('ICN', theme.period);
+    const raw = await getBulkLowest(ORIGIN, theme.period);
     deals = filterAndSortDeals(raw, theme.maxPrice).map(enrichDeal);
   } catch { deals = null; }
   return (

@@ -19,7 +19,7 @@ export default async function ThemePage({ params }: { params: Promise<{ slug: st
   let deals;
   try {
     const raw = await getBulkLowest(ORIGIN, theme.period);
-    deals = filterAndSortDeals(raw, theme.maxPrice).map(enrichDeal);
+    deals = await Promise.all(filterAndSortDeals(raw, theme.maxPrice).map(enrichDeal));
   } catch { deals = null; }
   return (
     <main className="mx-auto max-w-2xl p-4">

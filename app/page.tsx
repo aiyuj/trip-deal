@@ -16,7 +16,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
   let deals;
   try {
     const raw = await getBulkLowest(ORIGIN, safePeriod);
-    deals = filterAndSortDeals(raw, maxPrice).map(enrichDeal);
+    deals = await Promise.all(filterAndSortDeals(raw, maxPrice).map(enrichDeal));
   } catch {
     deals = null;
   }

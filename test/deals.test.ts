@@ -1,7 +1,9 @@
-import { describe, it, expect, vi } from 'vitest';
+import { describe, it, expect, vi, afterEach } from 'vitest';
 import { filterAndSortDeals, enrichDeal, resolveDestinationName } from '@/lib/deals';
 import type { FlightDeal } from '@/lib/mrt/types';
 import * as airports from '@/lib/mrt/airports';
+
+afterEach(() => vi.restoreAllMocks());
 
 const mk = (to: string, price: number): FlightDeal => ({
   from: 'ICN', to, departureDate: '2026-09-01', returnDate: '2026-09-05',
@@ -20,13 +22,14 @@ describe('filterAndSortDeals', () => {
 });
 
 describe('enrichDeal', () => {
-  it('joins destination name and season tags', () => {
-    const e = enrichDeal(mk('NRT', 260000));
+  it('joins destination name and season tags', async () => {
+    const e = await enrichDeal(mk('NRT', 260000));
     expect(e.destinationName).toBe('도쿄');
     expect(e.seasonTags.length).toBeGreaterThan(0);
   });
-  it('falls back to IATA when unknown', () => {
-    const e = enrichDeal(mk('ZZZ', 100000));
+  it('falls back to the airport directory, then IATA code, when unknown', async () => {
+    vi.spyOn(airports, 'getAirportDirectory').mockResolvedValue({});
+    const e = await enrichDeal(mk('ZZZ', 100000));
     expect(e.destinationName).toBe('ZZZ');
     expect(e.seasonTags).toEqual([]);
   });

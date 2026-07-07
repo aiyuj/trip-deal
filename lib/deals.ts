@@ -9,12 +9,13 @@ export function filterAndSortDeals(deals: FlightDeal[], maxPrice?: number): Flig
     .sort((a, b) => a.price - b.price);
 }
 
-export function enrichDeal(deal: FlightDeal): EnrichedDeal {
+export async function enrichDeal(deal: FlightDeal): Promise<EnrichedDeal> {
   const dest = destinations[deal.to];
+  const resolved = await resolveDestinationName(deal.to);
   return {
     ...deal,
-    destinationName: dest?.koName ?? deal.to,
-    countryName: dest?.countryName ?? null,
+    destinationName: resolved.koName,
+    countryName: resolved.countryName,
     emoji: dest?.emoji ?? null,
     seasonTags: seasons[deal.to] ?? [],
   };

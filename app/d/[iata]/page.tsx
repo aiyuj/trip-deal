@@ -3,6 +3,7 @@ import type { Metadata } from 'next';
 import { getCalendarWindow, ORIGIN } from '@/lib/mrt/flights';
 import { searchAccommodation } from '@/lib/mrt/accommodation';
 import { destinations } from '@/data/destinations';
+import { resolveDestinationName } from '@/lib/deals';
 import { seasons } from '@/data/seasons';
 import { PriceChart } from '@/components/PriceChart';
 import { SeasonBadge } from '@/components/SeasonBadge';
@@ -15,8 +16,7 @@ export const revalidate = 43200;
 
 export async function generateMetadata({ params }: { params: Promise<{ iata: string }> }): Promise<Metadata> {
   const iata = (await params).iata.toUpperCase();
-  const d = destinations[iata];
-  const name = d?.koName ?? iata;
+  const { koName: name } = await resolveDestinationName(iata);
   return { title: `서울출발 ${name} 항공권 최저가`, description: `인천(ICN)에서 ${name} 왕복 항공권 최저가와 언제 가면 싼지, 추천 숙소를 한눈에.` };
 }
 
@@ -29,7 +29,7 @@ export default async function Detail({ params }: { params: Promise<{ iata: strin
   if (!dest && deals.length === 0) notFound();
 
   const cheapest = deals.length ? deals.reduce((a, b) => (a.price < b.price ? a : b)) : null;
-  const name = dest?.koName ?? iata;
+  const { koName: name } = await resolveDestinationName(iata);
 
   let stays: Awaited<ReturnType<typeof searchAccommodation>> = [];
   if (dest?.regionId && cheapest?.returnDate) {

@@ -5,11 +5,16 @@ const PRICES = [{ label: '~20만', v: 200000 }, { label: '~30만', v: 300000 }, 
 
 // MRT 캘린더 API가 startDate/endDate를 무시하고 항상 "오늘부터 6일"만 반환하므로
 // (2026-07-08 직접 확인됨), 날짜 선택 UI도 이 범위로 제한한다.
+// KST(UTC+9) 기준 "오늘"을 써야 함 — UTC 그대로 쓰면 자정~오전 9시(KST) 사이엔
+// UTC 날짜가 하루 전이라 범위 전체가 하루 밀린다.
+function nowKst(): Date {
+  return new Date(Date.now() + 9 * 60 * 60 * 1000);
+}
 function todayIso(): string {
-  return new Date().toISOString().slice(0, 10);
+  return nowKst().toISOString().slice(0, 10);
 }
 function maxSelectableDateIso(): string {
-  const d = new Date();
+  const d = nowKst();
   d.setUTCDate(d.getUTCDate() + 5);
   return d.toISOString().slice(0, 10);
 }

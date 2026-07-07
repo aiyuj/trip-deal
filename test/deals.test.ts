@@ -1,7 +1,8 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import { filterAndSortDeals, enrichDeal, resolveDestinationName } from '@/lib/deals';
+import { filterAndSortDeals, enrichDeal, resolveDestinationName, getDealsForDate } from '@/lib/deals';
 import type { FlightDeal } from '@/lib/mrt/types';
 import * as airports from '@/lib/mrt/airports';
+import * as flights from '@/lib/mrt/flights';
 
 afterEach(() => vi.restoreAllMocks());
 
@@ -59,5 +60,25 @@ describe('resolveDestinationName', () => {
     vi.spyOn(airports, 'getAirportDirectory').mockRejectedValue(new Error('boom'));
     const r = await resolveDestinationName('ZZZ');
     expect(r).toEqual({ koName: 'ZZZ', countryName: null });
+  });
+});
+
+describe('getDealsForDate', () => {
+  it('collects deals across all registered destinations for the given date', async () => {
+    vi.spyOn(flights, 'getPriceForDate').mockImplementation(async (_dep, arr, date) => (
+      arr === 'NRT' ? { from: 'ICN', to: 'NRT', departureDate: date, returnDate: null, price: 200000, averagePrice: null, airline: null, transfer: null, period: 5 } : null
+    ));
+    const deals = await getDealsForDate('2026-08-15', 5);
+    expect(deals).toHaveLength(1);
+    expect(deals[0]).toMatchObject({ to: 'NRT', departureDate: '2026-08-15' });
+  });
+
+  it('omits destinations whose lookup rejects instead of throwing', async () => {
+    vi.spyOn(flights, 'getPriceForDate').mockImplementation(async (_dep, arr) => {
+      if (arr === 'NRT') throw new Error('boom');
+      return null;
+    });
+    const deals = await getDealsForDate('2026-08-15', 5);
+    expect(deals).toEqual([]);
   });
 });

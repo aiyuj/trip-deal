@@ -2,6 +2,7 @@ import type { FlightDeal, EnrichedDeal } from '@/lib/mrt/types';
 import { destinations } from '@/data/destinations';
 import { seasons } from '@/data/seasons';
 import { getAirportDirectory } from '@/lib/mrt/airports';
+import { getPriceForDate, ORIGIN } from '@/lib/mrt/flights';
 
 export function filterAndSortDeals(deals: FlightDeal[], maxPrice?: number): FlightDeal[] {
   return deals
@@ -32,4 +33,16 @@ export async function resolveDestinationName(code: string): Promise<{ koName: st
     // 조회 실패 시 IATA 코드로 폴백
   }
   return { koName: code, countryName: null };
+}
+
+export async function getDealsForDate(date: string, period: number): Promise<FlightDeal[]> {
+  const codes = Object.keys(destinations);
+  const results = await Promise.allSettled(
+    codes.map(code => getPriceForDate(ORIGIN, code, date, period)),
+  );
+  const deals: FlightDeal[] = [];
+  for (const r of results) {
+    if (r.status === 'fulfilled' && r.value !== null) deals.push(r.value);
+  }
+  return deals;
 }

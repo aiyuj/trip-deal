@@ -31,3 +31,19 @@ export async function getFlightLandingUrl(p: {
 }): Promise<string> {
   return mrtPost<string>('/v1/products/flight/fare-query-landing-url', { adult: 1, ...p }, 3600);
 }
+
+function addDays(dateStr: string, days: number): string {
+  const d = new Date(`${dateStr}T00:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + days);
+  return d.toISOString().slice(0, 10);
+}
+
+export async function getPriceForDate(
+  depCityCd: string, arrCityCd: string, date: string, period: number,
+): Promise<FlightDeal | null> {
+  const data = await mrtPost<RawDeal[]>('/v1/products/flight/calendar', {
+    depCityCd, arrCityCd, period, startDate: date, endDate: addDays(date, 1),
+  }, 3600);
+  const match = data.find(d => d.departureDate === date);
+  return match ? toDeal(match) : null;
+}

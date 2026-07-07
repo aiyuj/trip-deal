@@ -3,6 +3,17 @@ import { useRouter, useSearchParams } from 'next/navigation';
 
 const PRICES = [{ label: '~20만', v: 200000 }, { label: '~30만', v: 300000 }, { label: '~50만', v: 500000 }, { label: '전체', v: 0 }];
 
+// MRT 캘린더 API가 startDate/endDate를 무시하고 항상 "오늘부터 6일"만 반환하므로
+// (2026-07-08 직접 확인됨), 날짜 선택 UI도 이 범위로 제한한다.
+function todayIso(): string {
+  return new Date().toISOString().slice(0, 10);
+}
+function maxSelectableDateIso(): string {
+  const d = new Date();
+  d.setUTCDate(d.getUTCDate() + 5);
+  return d.toISOString().slice(0, 10);
+}
+
 export function FilterBar() {
   const router = useRouter();
   const sp = useSearchParams();
@@ -56,13 +67,17 @@ export function FilterBar() {
           </label>
         </>
       ) : (
-        <label>날짜
+        <label className="flex items-center gap-1">
+          날짜
           <input
             type="date"
             className="ml-1 rounded border px-2 py-1"
             value={date}
+            min={todayIso()}
+            max={maxSelectableDateIso()}
             onChange={e => update('date', e.target.value)}
           />
+          <span className="text-xs text-slate-400">(오늘부터 6일 이내만 조회돼요)</span>
         </label>
       )}
     </div>

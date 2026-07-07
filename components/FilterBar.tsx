@@ -6,26 +6,65 @@ const PRICES = [{ label: '~20만', v: 200000 }, { label: '~30만', v: 300000 }, 
 export function FilterBar() {
   const router = useRouter();
   const sp = useSearchParams();
+  const mode = sp.get('mode') === 'date' ? 'date' : 'period';
   const period = sp.get('period') ?? '5';
   const maxPrice = sp.get('maxPrice') ?? '0';
+  const date = sp.get('date') ?? '';
+
   const update = (k: string, v: string) => {
     const next = new URLSearchParams(sp.toString());
     if (v === '0' && k === 'maxPrice') next.delete('maxPrice'); else next.set(k, v);
     router.push(`/?${next.toString()}`);
   };
+
+  const switchMode = (nextMode: 'period' | 'date') => {
+    const next = new URLSearchParams(sp.toString());
+    next.set('mode', nextMode);
+    router.push(`/?${next.toString()}`);
+  };
+
   return (
     <div className="flex flex-wrap items-center gap-3 rounded-xl bg-slate-50 p-3 text-sm">
       <span className="font-medium">🛩 서울 출발</span>
-      <label>기간
-        <select className="ml-1 rounded border px-2 py-1" value={period} onChange={e => update('period', e.target.value)}>
-          {[3, 4, 5, 6, 7].map(n => <option key={n} value={n}>{n}일</option>)}
-        </select>
-      </label>
-      <label>예산
-        <select className="ml-1 rounded border px-2 py-1" value={maxPrice} onChange={e => update('maxPrice', e.target.value)}>
-          {PRICES.map(p => <option key={p.v} value={p.v}>{p.label}</option>)}
-        </select>
-      </label>
+      <div className="flex overflow-hidden rounded-lg border text-xs">
+        <button
+          type="button"
+          className={`px-2 py-1 ${mode === 'period' ? 'bg-blue-600 text-white' : 'bg-white'}`}
+          onClick={() => switchMode('period')}
+        >
+          기간으로 찾기
+        </button>
+        <button
+          type="button"
+          className={`px-2 py-1 ${mode === 'date' ? 'bg-blue-600 text-white' : 'bg-white'}`}
+          onClick={() => switchMode('date')}
+        >
+          날짜로 찾기
+        </button>
+      </div>
+      {mode === 'period' ? (
+        <>
+          <label>기간
+            <select className="ml-1 rounded border px-2 py-1" value={period} onChange={e => update('period', e.target.value)}>
+              {[3, 4, 5, 6, 7].map(n => <option key={n} value={n}>{n}일</option>)}
+            </select>
+          </label>
+          <label>예산
+            <select className="ml-1 rounded border px-2 py-1" value={maxPrice} onChange={e => update('maxPrice', e.target.value)}>
+              {PRICES.map(p => <option key={p.v} value={p.v}>{p.label}</option>)}
+            </select>
+          </label>
+        </>
+      ) : (
+        <label>날짜
+          <input
+            type="date"
+            className="ml-1 rounded border px-2 py-1"
+            value={date}
+            onChange={e => update('date', e.target.value)}
+          />
+        </label>
+      )}
     </div>
   );
 }

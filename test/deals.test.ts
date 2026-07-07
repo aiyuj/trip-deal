@@ -81,4 +81,17 @@ describe('getDealsForDate', () => {
     const deals = await getDealsForDate('2026-08-15', 5);
     expect(deals).toEqual([]);
   });
+
+  it('keeps a succeeding destination even when a different destination rejects', async () => {
+    vi.spyOn(flights, 'getPriceForDate').mockImplementation(async (_dep, arr, date) => {
+      if (arr === 'NRT') throw new Error('boom');
+      if (arr === 'BKK') {
+        return { from: 'ICN', to: 'BKK', departureDate: date, returnDate: null, price: 300000, averagePrice: null, airline: null, transfer: null, period: 5 };
+      }
+      return null;
+    });
+    const deals = await getDealsForDate('2026-08-15', 5);
+    expect(deals).toHaveLength(1);
+    expect(deals[0]).toMatchObject({ to: 'BKK', departureDate: '2026-08-15' });
+  });
 });

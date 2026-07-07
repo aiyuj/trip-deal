@@ -1,6 +1,7 @@
-import { describe, it, expect } from 'vitest';
-import { filterAndSortDeals, enrichDeal } from '@/lib/deals';
+import { describe, it, expect, vi } from 'vitest';
+import { filterAndSortDeals, enrichDeal, resolveDestinationName } from '@/lib/deals';
 import type { FlightDeal } from '@/lib/mrt/types';
+import * as airports from '@/lib/mrt/airports';
 
 const mk = (to: string, price: number): FlightDeal => ({
   from: 'ICN', to, departureDate: '2026-09-01', returnDate: '2026-09-05',
@@ -28,5 +29,32 @@ describe('enrichDeal', () => {
     const e = enrichDeal(mk('ZZZ', 100000));
     expect(e.destinationName).toBe('ZZZ');
     expect(e.seasonTags).toEqual([]);
+  });
+});
+
+describe('resolveDestinationName', () => {
+  it('uses the static destinations entry when present', async () => {
+    const r = await resolveDestinationName('NRT');
+    expect(r).toEqual({ koName: '도쿄', countryName: '일본' });
+  });
+
+  it('falls back to the airport directory when not in static destinations', async () => {
+    vi.spyOn(airports, 'getAirportDirectory').mockResolvedValue({
+      HIJ: { koName: '히로시마', countryName: '일본' },
+    });
+    const r = await resolveDestinationName('HIJ');
+    expect(r).toEqual({ koName: '히로시마', countryName: '일본' });
+  });
+
+  it('falls back to the IATA code when neither source has it', async () => {
+    vi.spyOn(airports, 'getAirportDirectory').mockResolvedValue({});
+    const r = await resolveDestinationName('ZZZ');
+    expect(r).toEqual({ koName: 'ZZZ', countryName: null });
+  });
+
+  it('falls back to the IATA code when the airport directory call throws', async () => {
+    vi.spyOn(airports, 'getAirportDirectory').mockRejectedValue(new Error('boom'));
+    const r = await resolveDestinationName('ZZZ');
+    expect(r).toEqual({ koName: 'ZZZ', countryName: null });
   });
 });

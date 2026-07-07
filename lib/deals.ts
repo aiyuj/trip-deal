@@ -1,6 +1,7 @@
 import type { FlightDeal, EnrichedDeal } from '@/lib/mrt/types';
 import { destinations } from '@/data/destinations';
 import { seasons } from '@/data/seasons';
+import { getAirportDirectory } from '@/lib/mrt/airports';
 
 export function filterAndSortDeals(deals: FlightDeal[], maxPrice?: number): FlightDeal[] {
   return deals
@@ -17,4 +18,17 @@ export function enrichDeal(deal: FlightDeal): EnrichedDeal {
     emoji: dest?.emoji ?? null,
     seasonTags: seasons[deal.to] ?? [],
   };
+}
+
+export async function resolveDestinationName(code: string): Promise<{ koName: string; countryName: string | null }> {
+  const dest = destinations[code];
+  if (dest) return { koName: dest.koName, countryName: dest.countryName };
+  try {
+    const dir = await getAirportDirectory();
+    const entry = dir[code];
+    if (entry) return entry;
+  } catch {
+    // 조회 실패 시 IATA 코드로 폴백
+  }
+  return { koName: code, countryName: null };
 }

@@ -21,6 +21,11 @@ describe('filterAndSortDeals', () => {
     const out = filterAndSortDeals([mk('BKK', 320000), mk('NRT', 260000)], 300000);
     expect(out.map(d => d.to)).toEqual(['NRT']);
   });
+  it('excludes known duplicate city codes even when cheaper than the airport code they duplicate', () => {
+    // TYO(도쿄 시티코드)와 OSA(오사카 시티코드)는 각각 NRT/KIX와 같은 도시라 제외돼야 함
+    const out = filterAndSortDeals([mk('TYO', 100000), mk('NRT', 260000), mk('OSA', 50000), mk('KIX', 170000)]);
+    expect(out.map(d => d.to)).toEqual(['KIX', 'NRT']);
+  });
 });
 
 describe('enrichDeal', () => {

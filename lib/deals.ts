@@ -5,8 +5,16 @@ import { getAirportDirectory } from '@/lib/mrt/airports';
 import { getPriceForDate, ORIGIN } from '@/lib/mrt/flights';
 import { getWeather } from '@/lib/weather';
 
+// MRT는 같은 도시를 "시티코드"와 "특정 공항코드" 둘로 따로 반환하는데, 이 둘이 MRT 자체
+// 사전에서 서로 다른 한글 이름을 받는 경우(예: TYO="동경" vs NRT="도쿄") destinationName
+// 기준 중복제거(dedupeByDestinationName)로도 안 걸러진다. 우리가 이미 실제 공항코드로
+// 큐레이션해둔 도시들의 시티코드는 여기서 직접 제외한다. (실측 확인된 것만, 전수조사 아님 —
+// 새 중복 사례를 발견하면 여기 추가할 것)
+const KNOWN_DUPLICATE_CITY_CODES = new Set(['TYO' /* 도쿄, NRT로 커버 */, 'OSA' /* 오사카, KIX로 커버 */]);
+
 export function filterAndSortDeals(deals: FlightDeal[], maxPrice?: number): FlightDeal[] {
   return deals
+    .filter(d => !KNOWN_DUPLICATE_CITY_CODES.has(d.to))
     .filter(d => (maxPrice ? d.price <= maxPrice : true))
     .sort((a, b) => a.price - b.price);
 }

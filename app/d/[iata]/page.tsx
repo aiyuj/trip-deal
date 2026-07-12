@@ -1,4 +1,5 @@
 import { notFound } from 'next/navigation';
+import Link from 'next/link';
 import type { Metadata } from 'next';
 import { getCalendarWindow, ORIGIN } from '@/lib/mrt/flights';
 import { searchAccommodation } from '@/lib/mrt/accommodation';
@@ -55,6 +56,7 @@ export default async function Detail({ params }: { params: Promise<{ iata: strin
           itemOffered: { '@type': 'Trip', name: `서울-${name} 왕복 항공권` },
         }) }} />
       )}
+      <Link href="/" className="mb-3 inline-block text-sm text-slate-500 hover:text-slate-700">← 목록으로</Link>
       <h1 className="text-2xl font-bold">{dest?.emoji ?? '✈️'} {name}</h1>
       {(seasons[iata] ?? []).length > 0 && (
         <div className="mt-2 flex gap-1">{(seasons[iata] ?? []).map(t => <SeasonBadge key={t.label} tag={t} />)}</div>

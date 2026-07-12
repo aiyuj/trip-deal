@@ -1,4 +1,5 @@
 import { notFound } from 'next/navigation';
+import Link from 'next/link';
 import type { Metadata } from 'next';
 import { themes } from '@/data/themes';
 import { getBulkLowest, ORIGIN } from '@/lib/mrt/flights';
@@ -24,6 +25,7 @@ export default async function ThemePage({ params }: { params: Promise<{ slug: st
   } catch { deals = null; }
   return (
     <main className="mx-auto max-w-2xl p-4">
+      <Link href="/" className="mb-3 inline-block text-sm text-slate-500 hover:text-slate-700">← 목록으로</Link>
       <h1 className="text-2xl font-bold">{theme.title}</h1>
       <p className="mt-2 text-slate-600">{theme.description}</p>
       {deals === null ? <p className="mt-8 text-slate-500">가격을 불러오지 못했어요.</p> :

@@ -11,6 +11,7 @@ import { ProductList } from '@/components/ProductList';
 import { OutboundLink } from '@/components/OutboundLink';
 import { buildProductLink, buildFlightLink, flightHomeFallbackUrl } from '@/lib/affiliate';
 import { formatKRW, formatDateRange } from '@/lib/format';
+import { getWeather } from '@/lib/weather';
 
 export const revalidate = 43200;
 
@@ -29,6 +30,11 @@ export default async function Detail({ params }: { params: Promise<{ iata: strin
   if (!dest && deals.length === 0) notFound();
 
   const cheapest = deals.length ? deals.reduce((a, b) => (a.price < b.price ? a : b)) : null;
+  let weatherInfo: Awaited<ReturnType<typeof getWeather>> = null;
+  if (dest?.lat !== undefined && dest?.lon !== undefined && cheapest) {
+    try { weatherInfo = await getWeather(dest.lat, dest.lon, cheapest.departureDate); }
+    catch { weatherInfo = null; }
+  }
   const { koName: name } = await resolveDestinationName(iata);
 
   let stays: Awaited<ReturnType<typeof searchAccommodation>> = [];
@@ -56,6 +62,11 @@ export default async function Detail({ params }: { params: Promise<{ iata: strin
       {cheapest && (
         <p className="mt-3 text-lg">지금 왕복 최저 <strong>{formatKRW(cheapest.price)}</strong>
           <span className="ml-1 text-sm text-slate-500">({formatDateRange(cheapest.departureDate, cheapest.returnDate)})</span>
+        </p>
+      )}
+      {weatherInfo && (
+        <p className="mt-1 text-sm text-slate-500">
+          ☀️ 출발일 기준 {weatherInfo.tempC}°C{weatherInfo.isEstimate ? ' (과거 평균 기준 추정치)' : ' (실제 예보)'}
         </p>
       )}
       <section className="mt-4">

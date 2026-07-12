@@ -16,6 +16,11 @@ export function DestinationCard({ deal }: { deal: EnrichedDeal }) {
       {deal.seasonTags.length > 0 && (
         <div className="mt-2 flex gap-1">{deal.seasonTags.map(t => <SeasonBadge key={t.label} tag={t} />)}</div>
       )}
+      {deal.weather && (
+        <div className="mt-1 text-xs text-slate-500">
+          ☀️ {deal.weather.tempC}°C{deal.weather.isEstimate ? ' (평균)' : ''}
+        </div>
+      )}
     </Link>
   );
 }

@@ -3,6 +3,7 @@ import { filterAndSortDeals, enrichDeal, resolveDestinationName, getDealsForDate
 import type { FlightDeal } from '@/lib/mrt/types';
 import * as airports from '@/lib/mrt/airports';
 import * as flights from '@/lib/mrt/flights';
+import * as weather from '@/lib/weather';
 
 afterEach(() => vi.restoreAllMocks());
 
@@ -33,6 +34,18 @@ describe('enrichDeal', () => {
     const e = await enrichDeal(mk('ZZZ', 100000));
     expect(e.destinationName).toBe('ZZZ');
     expect(e.seasonTags).toEqual([]);
+  });
+
+  it('attaches weather when the destination has coordinates', async () => {
+    vi.spyOn(weather, 'getWeather').mockResolvedValue({ tempC: 28, isEstimate: false });
+    const e = await enrichDeal(mk('BKK', 300000));
+    expect(e.weather).toEqual({ tempC: 28, isEstimate: false });
+  });
+
+  it('leaves weather null when the destination has no coordinates or the lookup fails', async () => {
+    vi.spyOn(weather, 'getWeather').mockRejectedValue(new Error('boom'));
+    const e = await enrichDeal(mk('BKK', 300000));
+    expect(e.weather).toBeNull();
   });
 });
 

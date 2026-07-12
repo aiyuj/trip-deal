@@ -21,6 +21,7 @@ export interface EnrichedDeal extends FlightDeal {
   countryName: string | null;
   emoji: string | null;
   seasonTags: SeasonTag[];
+  weather: { tempC: number; isEstimate: boolean } | null;
 }
 
 export interface Accommodation {

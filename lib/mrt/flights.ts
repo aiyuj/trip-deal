@@ -38,6 +38,12 @@ function addDays(dateStr: string, days: number): string {
   return d.toISOString().slice(0, 10);
 }
 
+// 주의: 실측 결과(2026-07-08) MRT의 이 엔드포인트는 startDate/endDate를 무시하고
+// 항상 "오늘부터 6일"만 반환한다. 문서상 params가 잘못된 게 아니라 실제 API 동작이
+// 그렇다 — 그래서 요청한 date와 무관하게 응답이 그 6일 범위 밖이면 아래 필터에서
+// 항상 null이 나온다. UI(FilterBar.tsx)는 이 실측 범위로 날짜 선택을 제한해뒀지만,
+// 이 함수 자체는 그 제약을 모르고 임의의 date를 그대로 받는다 — 나중에 UI 제약을
+// 넓히기 전에 이 실측이 여전히 유효한지 재확인할 것.
 export async function getPriceForDate(
   depCityCd: string, arrCityCd: string, date: string, period: number,
 ): Promise<FlightDeal | null> {

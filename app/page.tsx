@@ -1,6 +1,6 @@
 import { Suspense } from 'react';
 import { getBulkLowest, ORIGIN } from '@/lib/mrt/flights';
-import { filterAndSortDeals, enrichDeal, getDealsForDate } from '@/lib/deals';
+import { filterAndSortDeals, enrichDeal, getDealsForDate, dedupeByDestinationName } from '@/lib/deals';
 import { FilterBar } from '@/components/FilterBar';
 import { DestinationCard } from '@/components/DestinationCard';
 import type { EnrichedDeal } from '@/lib/mrt/types';
@@ -28,7 +28,8 @@ export default async function Home({
     } else {
       try {
         const raw = await getDealsForDate(sp.date, safePeriod);
-        deals = await Promise.all(filterAndSortDeals(raw, maxPrice).map(enrichDeal));
+        const enriched = await Promise.all(filterAndSortDeals(raw, maxPrice).map(enrichDeal));
+        deals = dedupeByDestinationName(enriched);
       } catch {
         deals = null;
       }
@@ -36,7 +37,8 @@ export default async function Home({
   } else {
     try {
       const raw = await getBulkLowest(ORIGIN, safePeriod);
-      deals = await Promise.all(filterAndSortDeals(raw, maxPrice).map(enrichDeal));
+      const enriched = await Promise.all(filterAndSortDeals(raw, maxPrice).map(enrichDeal));
+      deals = dedupeByDestinationName(enriched);
     } catch {
       deals = null;
     }

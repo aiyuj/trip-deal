@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import { filterAndSortDeals, enrichDeal, resolveDestinationName, getDealsForDate } from '@/lib/deals';
-import type { FlightDeal } from '@/lib/mrt/types';
+import { filterAndSortDeals, enrichDeal, resolveDestinationName, getDealsForDate, dedupeByDestinationName } from '@/lib/deals';
+import type { FlightDeal, EnrichedDeal } from '@/lib/mrt/types';
 import * as airports from '@/lib/mrt/airports';
 import * as flights from '@/lib/mrt/flights';
 import * as weather from '@/lib/weather';
@@ -106,5 +106,44 @@ describe('getDealsForDate', () => {
     const deals = await getDealsForDate('2026-08-15', 5);
     expect(deals).toHaveLength(1);
     expect(deals[0]).toMatchObject({ to: 'BKK', departureDate: '2026-08-15' });
+  });
+});
+
+const mkEnriched = (to: string, price: number, destinationName: string, countryName: string | null): EnrichedDeal => ({
+  from: 'ICN', to, departureDate: '2026-09-01', returnDate: '2026-09-05',
+  price, averagePrice: null, airline: '7C', transfer: 0, period: 5,
+  destinationName, countryName, emoji: null, seasonTags: [], weather: null,
+});
+
+describe('dedupeByDestinationName', () => {
+  it('keeps only the cheapest entry when multiple codes resolve to the same city', () => {
+    // MRT는 같은 도시를 시티코드/공항코드로 따로 반환한다 (예: 오사카 = KIX vs OSA, 도쿄 = NRT vs TYO)
+    const deals = [
+      mkEnriched('KIX', 170000, '오사카', '일본'),
+      mkEnriched('OSA', 210000, '오사카', '일본'),
+      mkEnriched('NRT', 240000, '도쿄', '일본'),
+    ];
+    const out = dedupeByDestinationName(deals);
+    expect(out).toHaveLength(2);
+    expect(out.find(d => d.destinationName === '오사카')).toMatchObject({ to: 'KIX', price: 170000 });
+  });
+
+  it('does not merge same-name destinations in different countries', () => {
+    const deals = [
+      mkEnriched('AAA', 100000, '동일이름', '나라1'),
+      mkEnriched('BBB', 200000, '동일이름', '나라2'),
+    ];
+    const out = dedupeByDestinationName(deals);
+    expect(out).toHaveLength(2);
+  });
+
+  it('preserves input order among surviving entries', () => {
+    const deals = [
+      mkEnriched('BKK', 300000, '방콕', '태국'),
+      mkEnriched('KIX', 170000, '오사카', '일본'),
+      mkEnriched('OSA', 210000, '오사카', '일본'),
+    ];
+    const out = dedupeByDestinationName(deals);
+    expect(out.map(d => d.to)).toEqual(['BKK', 'KIX']);
   });
 });

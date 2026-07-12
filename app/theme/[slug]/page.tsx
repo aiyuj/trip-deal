@@ -2,7 +2,7 @@ import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import { themes } from '@/data/themes';
 import { getBulkLowest, ORIGIN } from '@/lib/mrt/flights';
-import { filterAndSortDeals, enrichDeal } from '@/lib/deals';
+import { filterAndSortDeals, enrichDeal, dedupeByDestinationName } from '@/lib/deals';
 import { DestinationCard } from '@/components/DestinationCard';
 
 export const revalidate = 21600;
@@ -19,7 +19,8 @@ export default async function ThemePage({ params }: { params: Promise<{ slug: st
   let deals;
   try {
     const raw = await getBulkLowest(ORIGIN, theme.period);
-    deals = await Promise.all(filterAndSortDeals(raw, theme.maxPrice).map(enrichDeal));
+    const enriched = await Promise.all(filterAndSortDeals(raw, theme.maxPrice).map(enrichDeal));
+    deals = dedupeByDestinationName(enriched);
   } catch { deals = null; }
   return (
     <main className="mx-auto max-w-2xl p-4">

@@ -25,6 +25,7 @@ export default defineConfig({
       timeout: 180_000,
       env: {
         PORT: String(APP_PORT),
+        MRT_MODE: 'live',
         MRT_API_KEY: 'e2e',
         MRT_MYLINK_ID: '1234567',
         MRT_API_BASE: `http://localhost:${MOCK_PORT}`,

@@ -4,6 +4,7 @@ import { filterAndSortDeals, enrichDeal, getDealsForDate, dedupeByDestinationNam
 import { FilterBar } from '@/components/FilterBar';
 import { DestinationCard } from '@/components/DestinationCard';
 import type { EnrichedDeal } from '@/lib/mrt/types';
+import { snapshotGeneratedAt } from '@/lib/mrt/client';
 
 export const revalidate = 21600;
 
@@ -44,9 +45,13 @@ export default async function Home({
     }
   }
 
+  const generatedAt = snapshotGeneratedAt();
+  const basis = generatedAt ? new Date(generatedAt).toLocaleString('ko-KR', { timeZone: 'Asia/Seoul', month: 'numeric', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : null;
+
   return (
     <main className="mx-auto max-w-2xl p-4">
-      <h1 className="mb-3 text-xl font-bold">서울 출발, 지금 어디가 싸지?</h1>
+      <h1 className="mb-1 text-xl font-bold">서울 출발, 지금 어디가 싸지?</h1>
+      {basis && <p className="mb-3 text-xs text-slate-400">가격 기준 {basis} (매일 갱신)</p>}
       <Suspense><FilterBar /></Suspense>
       {needsDate ? (
         <p className="mt-8 text-center text-slate-500">날짜를 선택해 주세요.</p>

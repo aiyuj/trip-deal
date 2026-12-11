@@ -68,11 +68,11 @@ async function main() {
   });
   console.log(`window ${windows}곳, 제휴 링크 ${links}개`);
 
-  // 3) 날짜 지정 검색(큐레이션 목적지 × 기간). calendar는 날짜를 무시하므로 오늘 한 번이면 충분.
+  // 3) 날짜 지정 검색(큐레이션 목적지 × 기간). UI가 고를 수 있는 범위(오늘~+5일)를 한 번에 받아 둔다.
   const today = new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10);
   const pairs = Object.keys(destinations).flatMap(code => PERIODS.map(p => ({ code, p })));
   await mapLimit(pairs, async ({ code, p }) => {
-    await withRetry(`calendar ${code} p=${p}`, () => getPriceForDate(ORIGIN, code, today, p));
+    await withRetry(`calendar ${code} p=${p}`, () => getPriceForDate(ORIGIN, code, today, p, 6));
   });
 
   // 4) 공항 사전(큐레이션 밖 목적지 이름). 원본은 1만 곳이라 딜에 나온 코드만 남긴다(매일 커밋되는 파일 크기).

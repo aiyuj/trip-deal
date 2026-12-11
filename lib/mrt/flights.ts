@@ -38,17 +38,15 @@ function addDays(dateStr: string, days: number): string {
   return d.toISOString().slice(0, 10);
 }
 
-// 주의: 실측 결과(2026-07-08) MRT의 이 엔드포인트는 startDate/endDate를 무시하고
-// 항상 "오늘부터 6일"만 반환한다. 문서상 params가 잘못된 게 아니라 실제 API 동작이
-// 그렇다 — 그래서 요청한 date와 무관하게 응답이 그 6일 범위 밖이면 아래 필터에서
-// 항상 null이 나온다. UI(FilterBar.tsx)는 이 실측 범위로 날짜 선택을 제한해뒀지만,
-// 이 함수 자체는 그 제약을 모르고 임의의 date를 그대로 받는다 — 나중에 UI 제약을
-// 넓히기 전에 이 실측이 여전히 유효한지 재확인할 것.
+// 2026-07 실측 땐 이 엔드포인트가 startDate/endDate를 무시하고 "오늘부터 6일"을 돌려줬지만,
+// 2026-12-11 재확인 결과 요청한 범위만 돌려준다. 스냅샷 모드에선 날짜가 키에서 빠지므로
+// (client.ts snapshotKey) 기록 스크립트가 windowDays=6 으로 UI 선택 범위(FilterBar, 오늘~+5일)를
+// 한 번에 받아 두고, 런타임은 그 목록에서 date 와 같은 출발일만 고른다.
 export async function getPriceForDate(
-  depCityCd: string, arrCityCd: string, date: string, period: number,
+  depCityCd: string, arrCityCd: string, date: string, period: number, windowDays = 1,
 ): Promise<FlightDeal | null> {
   const data = await mrtPost<RawDeal[]>('/v1/products/flight/calendar', {
-    depCityCd, arrCityCd, period, startDate: date, endDate: addDays(date, 1),
+    depCityCd, arrCityCd, period, startDate: date, endDate: addDays(date, windowDays),
   }, 3600);
   const match = data.find(d => d.departureDate === date);
   return match ? toDeal(match) : null;

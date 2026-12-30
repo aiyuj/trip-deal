@@ -3,9 +3,10 @@ import type { EnrichedDeal } from '@/lib/mrt/types';
 import { formatKRW, formatDateRange } from '@/lib/format';
 import { SeasonBadge } from './SeasonBadge';
 
-export function DestinationCard({ deal }: { deal: EnrichedDeal }) {
+// from: 상세 페이지의 "← 목록으로"가 돌아갈 목록(BackLink 참고). 홈 카드는 생략.
+export function DestinationCard({ deal, from }: { deal: EnrichedDeal; from?: 'japan' }) {
   return (
-    <Link href={`/d/${deal.to}`} className="block rounded-2xl border p-4 hover:shadow-md transition">
+    <Link href={from ? `/d/${deal.to}?from=${from}` : `/d/${deal.to}`} className="block rounded-2xl border p-4 hover:shadow-md transition">
       <div className="flex items-baseline justify-between">
         <span className="text-lg font-semibold">{deal.emoji ?? '✈️'} <span>{deal.destinationName}</span></span>
         <span className="text-lg font-bold">왕복 {formatKRW(deal.price)}~</span>

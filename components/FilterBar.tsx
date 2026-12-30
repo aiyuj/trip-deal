@@ -19,10 +19,12 @@ function maxSelectableDateIso(): string {
   return d.toISOString().slice(0, 10);
 }
 
-export function FilterBar() {
+// basePath: 필터를 적용할 목록 페이지(홈 '/' 또는 '/japan'). allowDateMode=false 면 기간 검색만 보여준다
+// (날짜 검색 데이터는 큐레이션 목적지만 기록돼 일본 목록엔 맞지 않음).
+export function FilterBar({ basePath = '/', allowDateMode = true }: { basePath?: string; allowDateMode?: boolean } = {}) {
   const router = useRouter();
   const sp = useSearchParams();
-  const mode = sp.get('mode') === 'date' ? 'date' : 'period';
+  const mode = allowDateMode && sp.get('mode') === 'date' ? 'date' : 'period';
   const period = sp.get('period') ?? '5';
   const maxPrice = sp.get('maxPrice') ?? '0';
   const date = sp.get('date') ?? '';
@@ -30,19 +32,19 @@ export function FilterBar() {
   const update = (k: string, v: string) => {
     const next = new URLSearchParams(sp.toString());
     if (v === '0' && k === 'maxPrice') next.delete('maxPrice'); else next.set(k, v);
-    router.push(`/?${next.toString()}`);
+    router.push(`${basePath}?${next.toString()}`);
   };
 
   const switchMode = (nextMode: 'period' | 'date') => {
     const next = new URLSearchParams(sp.toString());
     next.set('mode', nextMode);
-    router.push(`/?${next.toString()}`);
+    router.push(`${basePath}?${next.toString()}`);
   };
 
   return (
     <div className="flex flex-wrap items-center gap-3 rounded-xl bg-slate-50 p-3 text-sm">
       <span className="font-medium">🛩 서울 출발</span>
-      <div className="flex overflow-hidden rounded-lg border text-xs">
+      {allowDateMode && <div className="flex overflow-hidden rounded-lg border text-xs">
         <button
           type="button"
           className={`px-2 py-1 ${mode === 'period' ? 'bg-blue-600 text-white' : 'bg-white'}`}
@@ -57,7 +59,7 @@ export function FilterBar() {
         >
           날짜로 찾기
         </button>
-      </div>
+      </div>}
       {mode === 'period' ? (
         <>
           <label>기간

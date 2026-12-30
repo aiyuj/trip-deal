@@ -1,3 +1,4 @@
+import { Suspense } from 'react';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import type { Metadata } from 'next';
@@ -10,6 +11,7 @@ import { PriceChart } from '@/components/PriceChart';
 import { SeasonBadge } from '@/components/SeasonBadge';
 import { ProductList } from '@/components/ProductList';
 import { OutboundLink } from '@/components/OutboundLink';
+import { BackLink } from '@/components/BackLink';
 import { buildProductLink, buildFlightLink, flightHomeFallbackUrl } from '@/lib/affiliate';
 import { formatKRW, formatDateRange } from '@/lib/format';
 import { getWeather } from '@/lib/weather';
@@ -56,7 +58,7 @@ export default async function Detail({ params }: { params: Promise<{ iata: strin
           itemOffered: { '@type': 'Trip', name: `서울-${name} 왕복 항공권` },
         }) }} />
       )}
-      <Link href="/" className="mb-3 inline-block text-sm text-slate-500 hover:text-slate-700">← 목록으로</Link>
+      <Suspense fallback={<Link href="/" className="mb-3 inline-block text-sm text-slate-500 hover:text-slate-700">← 목록으로</Link>}><BackLink /></Suspense>
       <h1 className="text-2xl font-bold">{dest?.emoji ?? '✈️'} {name}</h1>
       {(seasons[iata] ?? []).length > 0 && (
         <div className="mt-2 flex gap-1">{(seasons[iata] ?? []).map(t => <SeasonBadge key={t.label} tag={t} />)}</div>

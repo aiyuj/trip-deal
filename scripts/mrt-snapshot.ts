@@ -7,6 +7,7 @@ import { beginRecording, flushSnapshot, editRecorded, snapshotKey, MrtApiError }
 import { getBulkLowest, getCalendarWindow, getPriceForDate, ORIGIN } from '@/lib/mrt/flights';
 import { getAirportDirectory } from '@/lib/mrt/airports';
 import { filterAndSortDeals } from '@/lib/deals';
+import { selectJapanDeals } from '@/lib/japan';
 import { buildFlightLink } from '@/lib/affiliate';
 import { destinations } from '@/data/destinations';
 
@@ -51,6 +52,7 @@ async function main() {
     const deals = await withRetry(`bulk-lowest p=${p}`, () => getBulkLowest(ORIGIN, p));
     if (!deals) continue;
     for (const d of filterAndSortDeals(deals).slice(0, TOP_N)) codes.add(d.to);
+    for (const d of selectJapanDeals(deals)) codes.add(d.to); // /japan 은 일본 전 도시를 보여주므로 상세도 전부 기록
     console.log(`bulk-lowest p=${p}: ${deals.length}건`);
   }
 

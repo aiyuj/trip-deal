@@ -22,6 +22,11 @@ describe('DestinationCard', () => {
     expect(screen.getByRole('link')).toHaveAttribute('href', '/d/NRT');
   });
 
+  it('carries the list it came from so the detail page can link back to it', () => {
+    render(<DestinationCard deal={deal} from="japan" />);
+    expect(screen.getByRole('link')).toHaveAttribute('href', '/d/NRT?from=japan');
+  });
+
   it('shows a compact weather badge when weather is present', () => {
     render(<DestinationCard deal={{ ...deal, weather: { tempC: 28, isEstimate: false } }} />);
     expect(screen.getByText(/28°C/)).toBeInTheDocument();

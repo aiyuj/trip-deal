@@ -50,7 +50,7 @@ export default async function JapanPage({
     <main className="mx-auto max-w-2xl p-4">
       <h1 className="mb-1 text-xl font-bold">일본 항공권 최저가</h1>
       <p className="mb-1 text-sm text-slate-600">인천 출발 왕복, 가장 싼 일본 도시부터 보여드려요.</p>
-      {checkedAt && <p className="mb-3 text-xs text-slate-400">{checkedAt} · 3시간마다 갱신</p>}
+      {checkedAt && <p className="mb-3 text-xs text-slate-400">{checkedAt} · 3시간마다 갱신 · 카드 할인가가 섞여 있어 예약 화면 가격이 우선이에요</p>}
       <Suspense><FilterBar basePath="/japan" allowDateMode={false} /></Suspense>
       {deals === null ? (
         <p className="mt-8 text-center text-slate-500">지금은 가격을 불러오지 못했어요. 잠시 후 다시 시도해 주세요.</p>

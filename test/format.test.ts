@@ -15,3 +15,26 @@ describe('formatCheckedAt', () => {
   });
   it('returns null without a time', () => { expect(formatCheckedAt(null)).toBeNull(); });
 });
+
+import { formatTripDates, formatPriceGap } from '@/lib/format';
+describe('formatTripDates', () => {
+  it('adds weekdays to both ends', () => {
+    expect(formatTripDates('2027-02-02', '2027-02-06')).toBe('2/2(화) – 2/6(토)');
+  });
+  it('handles a one-way date', () => { expect(formatTripDates('2027-01-01', null)).toBe('1/1(금)'); });
+});
+describe('formatPriceGap', () => {
+  it('is empty for the cheapest itself', () => { expect(formatPriceGap(213000, 213000)).toBe(''); });
+  it('shows the gap to the cheapest in 만원 with one decimal', () => {
+    expect(formatPriceGap(245000, 213000)).toBe('최저보다 +3.2만');
+    expect(formatPriceGap(313000, 213000)).toBe('최저보다 +10만');
+  });
+});
+
+import { formatWon } from '@/lib/format';
+describe('formatWon', () => {
+  it('shows the exact fare with thousands separators', () => {
+    expect(formatWon(219400)).toBe('219,400원');
+    expect(formatWon(1234500)).toBe('1,234,500원');
+  });
+});

@@ -4,6 +4,7 @@ import { seasons } from '@/data/seasons';
 import { getAirportDirectory } from '@/lib/mrt/airports';
 import { getPriceForDate, ORIGIN } from '@/lib/mrt/flights';
 import { getWeather } from '@/lib/weather';
+import { cityKoName } from '@/lib/names';
 
 // MRT는 같은 도시를 "시티코드"와 "특정 공항코드" 둘로 따로 반환하는데, 이 둘이 MRT 자체
 // 사전에서 서로 다른 한글 이름을 받는 경우(예: TYO="동경" vs NRT="도쿄") destinationName
@@ -43,14 +44,16 @@ export async function enrichDeal(deal: FlightDeal): Promise<EnrichedDeal> {
 export async function resolveDestinationName(code: string): Promise<{ koName: string; countryName: string | null }> {
   const dest = destinations[code];
   if (dest) return { koName: dest.koName, countryName: dest.countryName };
+  // 공항 사전은 지방 공항이 빠져 있고 도시명 대신 공항명("나리타", "치토세")을 주므로 고정 도시명이 우선
+  const fixed = cityKoName(code);
   try {
-    const dir = await getAirportDirectory();
-    const entry = dir[code];
+    const entry = (await getAirportDirectory())[code];
+    if (fixed) return { koName: fixed, countryName: entry?.countryName ?? null };
     if (entry) return entry;
   } catch {
-    // 조회 실패 시 IATA 코드로 폴백
+    // 조회 실패 시 고정 도시명 → IATA 코드로 폴백
   }
-  return { koName: code, countryName: null };
+  return { koName: fixed ?? code, countryName: null };
 }
 
 // MRT는 같은 도시를 여러 코드로 따로 반환한다(시티코드 vs 특정 공항코드 — 예: 오사카는

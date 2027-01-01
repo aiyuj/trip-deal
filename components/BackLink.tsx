@@ -9,6 +9,6 @@ const LISTS: Record<string, string> = { japan: '/japan' };
 export function BackLink() {
   const from = useSearchParams().get('from') ?? '';
   return (
-    <Link href={LISTS[from] ?? '/'} className="mb-3 inline-block text-sm text-slate-500 hover:text-slate-700">← 목록으로</Link>
+    <Link href={LISTS[from] ?? '/'} className="inline-block py-1 text-[14px] font-medium text-mute">← 목록으로</Link>
   );
 }

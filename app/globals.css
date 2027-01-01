@@ -1,26 +1,45 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
+/* 토큰: 종이색 바탕 위 탑승권. ai(藍, 일본 쪽빛)가 주색, kin(금빛)은 '최저' 한 곳에만. */
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-paper: #f3f5f8;
+  --color-card: #ffffff;
+  --color-ink: #121a26;
+  --color-mute: #5e6b7a;
+  --color-line: #e2e7ee;
+  --color-ai: #1d3b6a;
+  --color-ai-soft: #e8eef7;
+  --color-kin: #ffc933;
+  --color-kin-deep: #b77900;
+  --font-sans: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, system-ui, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
+:root { color-scheme: light; }
+
+html { -webkit-text-size-adjust: 100%; }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  word-break: keep-all;
+  overflow-wrap: anywhere;
 }
+
+.num { font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+
+/* 탑승권 절취선: 가격 칸 왼쪽의 점선 + 위아래 반원 홈 */
+.stub { position: relative; }
+.stub::before {
+  content: ""; position: absolute; left: 0; top: 14px; bottom: 14px;
+  border-left: 1.5px dashed var(--color-line);
+}
+.stub::after {
+  content: ""; position: absolute; left: -8px; top: -1px; bottom: -1px; width: 16px;
+  background:
+    radial-gradient(circle at 50% 0, var(--color-paper) 7px, transparent 7.5px) top / 16px 16px no-repeat,
+    radial-gradient(circle at 50% 100%, var(--color-paper) 7px, transparent 7.5px) bottom / 16px 16px no-repeat;
+  pointer-events: none;
+}
+
+:focus-visible { outline: 2px solid var(--color-ai); outline-offset: 2px; }

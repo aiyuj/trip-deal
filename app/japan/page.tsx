@@ -46,21 +46,31 @@ export default async function JapanPage({
 
   const checkedAt = formatCheckedAt(await snapshotGeneratedAt());
 
+  const cheapest = deals && deals.length > 0 ? deals[0].price : undefined;
+
   return (
-    <main className="mx-auto max-w-2xl p-4">
-      <h1 className="mb-1 text-xl font-bold">일본 항공권 최저가</h1>
-      <p className="mb-1 text-sm text-slate-600">인천 출발 왕복, 가장 싼 일본 도시부터 보여드려요.</p>
-      {checkedAt && <p className="mb-3 text-xs text-slate-400">{checkedAt} · 3시간마다 갱신 · 카드 할인가가 섞여 있어 예약 화면 가격이 우선이에요</p>}
+    <main className="mx-auto w-full max-w-xl px-4 pb-10 pt-6">
+      <header className="mb-4">
+        <p className="text-[12px] font-semibold tracking-[0.08em] text-ai">인천 ICN 출발 · 왕복</p>
+        <h1 className="mt-1 text-[26px] font-extrabold leading-tight tracking-tight">일본 항공권 최저가</h1>
+        <p className="mt-1 text-[14px] text-mute">가장 싼 일본 도시부터 보여드려요.</p>
+      </header>
       <Suspense><FilterBar basePath="/japan" allowDateMode={false} /></Suspense>
-      {deals === null ? (
-        <p className="mt-8 text-center text-slate-500">지금은 가격을 불러오지 못했어요. 잠시 후 다시 시도해 주세요.</p>
-      ) : deals.length === 0 ? (
-        <p className="mt-8 text-center text-slate-500">이 예산으로 갈 수 있는 일본 항공권이 없어요. 예산을 올려 보세요.</p>
-      ) : (
-        <div className="mt-4 grid gap-3">
-          {deals.map(d => <DestinationCard key={d.to} deal={d} from="japan" />)}
-        </div>
+      {checkedAt && (
+        <p className="num mt-3 px-1 text-[12px] text-mute">{checkedAt} · 3시간마다 갱신</p>
       )}
+      {deals === null ? (
+        <p className="mt-8 text-center text-mute">지금은 가격을 불러오지 못했어요. 잠시 후 다시 시도해 주세요.</p>
+      ) : deals.length === 0 ? (
+        <p className="mt-8 text-center text-mute">이 예산으로 갈 수 있는 일본 항공권이 없어요. 예산을 올려 보세요.</p>
+      ) : (
+        <ul className="mt-2 grid gap-2.5">
+          {deals.map(d => <li key={d.to}><DestinationCard deal={d} from="japan" cheapestPrice={cheapest} /></li>)}
+        </ul>
+      )}
+      <p className="mt-5 px-1 text-[12px] leading-relaxed text-mute">
+        카드 할인가가 섞여 있어 예약 화면 가격이 우선이에요.
+      </p>
     </main>
   );
 }

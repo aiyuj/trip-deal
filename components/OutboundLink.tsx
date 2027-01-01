@@ -7,7 +7,7 @@ export function OutboundLink({ href, label, eventName }: { href: string; label: 
   };
   return (
     <a href={href} target="_blank" rel="nofollow sponsored noopener" onClick={onClick}
-      className="block rounded-2xl bg-blue-600 py-3 text-center font-semibold text-white">
+      className="flex h-[52px] items-center justify-center rounded-2xl bg-ai text-[16px] font-bold text-white transition active:scale-[0.99] active:bg-ink">
       {label}
     </a>
   );

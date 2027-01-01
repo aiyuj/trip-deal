@@ -40,8 +40,23 @@ describe('PriceChart readability', () => {
   it('uses high-contrast fills', () => {
     const { container } = render(<PriceChart deals={deals} />);
     const classes = Array.from(container.querySelectorAll('rect')).map(r => r.getAttribute('class') ?? '');
-    expect(classes.some(c => c.includes('fill-emerald-600'))).toBe(true);
-    expect(classes.some(c => c.includes('fill-sky-600'))).toBe(true);
+    expect(classes.some(c => c.includes('fill-kin'))).toBe(true); // 최저 막대만 금빛
+    expect(classes.some(c => c.includes('fill-ai'))).toBe(true);  // 나머지는 진한 쪽빛
     expect(classes.some(c => c.includes('slate-300'))).toBe(false);
+  });
+});
+
+describe('PriceChart highlight', () => {
+  const tied: FlightDeal[] = [
+    { from: 'ICN', to: 'KIX', departureDate: '2027-05-15', returnDate: null, price: 235200, averagePrice: null, airline: null, transfer: null, period: 5 },
+    { from: 'ICN', to: 'KIX', departureDate: '2027-05-16', returnDate: null, price: 260000, averagePrice: null, airline: null, transfer: null, period: 5 },
+    { from: 'ICN', to: 'KIX', departureDate: '2027-06-28', returnDate: null, price: 235200, averagePrice: null, airline: null, transfer: null, period: 5 },
+  ];
+  it('highlights the date the page calls cheapest when prices tie', () => {
+    const { container } = render(<PriceChart deals={tied} highlightDate="2027-06-28" />);
+    const rects = Array.from(container.querySelectorAll('rect'));
+    expect(rects[2].getAttribute('class')).toContain('fill-kin');
+    expect(rects[0].getAttribute('class')).not.toContain('fill-kin');
+    expect(container.textContent).toContain('6/28');
   });
 });

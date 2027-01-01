@@ -13,7 +13,8 @@ import { ProductList } from '@/components/ProductList';
 import { OutboundLink } from '@/components/OutboundLink';
 import { BackLink } from '@/components/BackLink';
 import { buildProductLink, buildFlightLink, flightHomeFallbackUrl } from '@/lib/affiliate';
-import { formatKRW, formatDateRange } from '@/lib/format';
+import { formatWon, formatTripDates } from '@/lib/format';
+import { airlineKoName } from '@/lib/names';
 import { getWeather } from '@/lib/weather';
 
 export const revalidate = 1800;
@@ -50,41 +51,68 @@ export default async function Detail({ params }: { params: Promise<{ iata: strin
     ? await buildFlightLink(iata, cheapest.departureDate, cheapest.returnDate)
     : flightHomeFallbackUrl();
 
+  const airline = airlineKoName(cheapest?.airline);
+
   return (
-    <main className="mx-auto max-w-2xl p-4">
+    <main className="mx-auto w-full max-w-xl px-4 pb-40 pt-5">
       {cheapest && (
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({
           '@context': 'https://schema.org', '@type': 'Offer', priceCurrency: 'KRW', price: cheapest.price,
           itemOffered: { '@type': 'Trip', name: `서울-${name} 왕복 항공권` },
         }) }} />
       )}
-      <Suspense fallback={<Link href="/" className="mb-3 inline-block text-sm text-slate-500 hover:text-slate-700">← 목록으로</Link>}><BackLink /></Suspense>
-      <h1 className="text-2xl font-bold">{dest?.emoji ?? '✈️'} {name}</h1>
-      {(seasons[iata] ?? []).length > 0 && (
-        <div className="mt-2 flex gap-1">{(seasons[iata] ?? []).map(t => <SeasonBadge key={t.label} tag={t} />)}</div>
-      )}
+      <Suspense fallback={<Link href="/" className="inline-block py-1 text-[14px] font-medium text-mute">← 목록으로</Link>}><BackLink /></Suspense>
+      <header className="mt-3">
+        <p className="num text-[12px] font-semibold tracking-[0.12em] text-ai">ICN → {iata}</p>
+        <h1 className="mt-1 text-[28px] font-extrabold leading-tight tracking-tight">{name}</h1>
+        {(seasons[iata] ?? []).length > 0 && (
+          <div className="mt-2 flex flex-wrap gap-1">{(seasons[iata] ?? []).map(t => <SeasonBadge key={t.label} tag={t} />)}</div>
+        )}
+      </header>
+
       {cheapest && (
-        <p className="mt-3 text-lg">지금 왕복 최저 <strong>{formatKRW(cheapest.price)}</strong>
-          <span className="ml-1 text-sm text-slate-500">({formatDateRange(cheapest.departureDate, cheapest.returnDate)})</span>
-        </p>
+        <div className="mt-4 flex min-w-0 rounded-2xl bg-card ring-2 ring-kin">
+          <div className="min-w-0 flex-1 px-4 py-3.5">
+            <p className="text-[12px] font-semibold text-mute">가장 싼 날</p>
+            <p className="num mt-0.5 text-[15px] font-bold">{formatTripDates(cheapest.departureDate, cheapest.returnDate)}</p>
+            {(airline || weatherInfo) && (
+              <p className="mt-0.5 text-[12px] text-mute">
+                {airline}{airline && weatherInfo ? ' · ' : ''}
+                {weatherInfo && <>{weatherInfo.isEstimate ? '예년 평균 ' : '예보 '}{weatherInfo.tempC}°C</>}
+              </p>
+            )}
+          </div>
+          <div className="stub flex w-[136px] shrink-0 flex-col items-end justify-center py-3.5 pl-3 pr-4 text-right">
+            <span className="text-[11px] font-medium text-mute">왕복 최저</span>
+            <span className="num whitespace-nowrap text-[22px] font-extrabold leading-tight text-ai">
+              {formatWon(cheapest.price).slice(0, -1)}<span className="ml-px text-[15px] font-bold">원</span>
+            </span>
+          </div>
+        </div>
       )}
-      {weatherInfo && (
-        <p className="mt-1 text-sm text-slate-500">
-          ☀️ 출발일 기준 {weatherInfo.tempC}°C{weatherInfo.isEstimate ? ' (과거 평균 기준 추정치)' : ' (실제 예보)'}
-        </p>
+
+      {deals.length > 0 && (
+        <section className="mt-4 rounded-2xl bg-card p-4 ring-1 ring-line">
+          <h2 className="mb-2 text-[15px] font-bold">언제 가면 쌀까 <span className="ml-1 text-[12px] font-medium text-mute">출발일별 · 180일</span></h2>
+          <PriceChart deals={deals} highlightDate={cheapest?.departureDate} />
+        </section>
       )}
-      <section className="mt-4">
-        <h2 className="mb-1 text-sm font-semibold text-slate-600">언제 싸지 (180일 최저가)</h2>
-        <PriceChart deals={deals} />
-      </section>
+
       {stays.length > 0 && (
         <section className="mt-6">
-          <h2 className="mb-2 text-sm font-semibold text-slate-600">이 도시 숙소</h2>
+          <h2 className="mb-2 flex items-center gap-2 text-[15px] font-bold">이 도시 숙소 <span className="rounded bg-paper px-1.5 py-0.5 text-[11px] font-medium text-mute ring-1 ring-line">제휴 광고</span></h2>
           <ProductList accommodations={stays} linkFor={id => buildProductLink(id)} />
         </section>
       )}
-      <div className="mt-6">
-        <OutboundLink href={flightHref} label={`${name} 항공권 보러가기 →`} eventName="flight_outbound" />
+
+      <div className="fixed inset-x-0 bottom-0 z-10 border-t border-line bg-card/95 backdrop-blur-sm">
+        <div className="mx-auto w-full max-w-xl px-4 pb-[max(12px,env(safe-area-inset-bottom))] pt-2.5">
+          <p className="mb-2 flex items-center gap-1.5 text-[12px] text-mute">
+            <span className="shrink-0 rounded bg-paper px-1.5 py-0.5 text-[11px] font-semibold ring-1 ring-line">제휴 광고</span>
+            <span className="min-w-0">카드 할인가가 섞여 있어 예약 화면 가격이 우선이에요</span>
+          </p>
+          <OutboundLink href={flightHref} label={`${name} 항공권 보러가기`} eventName="flight_outbound" />
+        </div>
       </div>
     </main>
   );

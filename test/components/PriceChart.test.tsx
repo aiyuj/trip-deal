@@ -60,3 +60,17 @@ describe('PriceChart highlight', () => {
     expect(container.textContent).toContain('6/28');
   });
 });
+
+describe('PriceChart x labels', () => {
+  it('never prints a tick label right next to the last one', () => {
+    // 23주 → step 4: 눈금 0,4,…,20 과 마지막 22. 20 과 22 는 붙어 보여서 20 을 뺀다
+    const weeks: FlightDeal[] = Array.from({ length: 23 * 7 }, (_, i) => {
+      const d = new Date(Date.UTC(2027, 0, 2 + i)).toISOString().slice(0, 10);
+      return { from: 'ICN', to: 'YGJ', departureDate: d, returnDate: null, price: 300000, averagePrice: null, airline: null, transfer: null, period: 5 };
+    });
+    const { container } = render(<PriceChart deals={weeks} />);
+    const xs = Array.from(container.querySelectorAll('text')).filter(t => !/만/.test(t.textContent ?? '')).map(t => Number(t.getAttribute('x')));
+    const gaps = xs.slice(1).map((x, i) => x - xs[i]);
+    expect(Math.min(...gaps)).toBeGreaterThan(30);
+  });
+});

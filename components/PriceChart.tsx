@@ -95,7 +95,8 @@ export function PriceChart({ deals, highlightDate }: { deals: FlightDeal[]; high
           {Math.floor(min / 10000)}만원
         </text>
         {/* x축 날짜 */}
-        {bars.map((b, i) => (i % step === 0 || i === bars.length - 1) && (
+        {/* 마지막 라벨과 너무 가까운 눈금 라벨은 건너뛴다(겹침 방지) */}
+        {bars.map((b, i) => ((i % step === 0 && bars.length - 1 - i > step / 2) || i === bars.length - 1) && (
           <text key={`l-${b.from}`} x={padL + i * (bw + gap) + bw / 2} y={H - padB + 16} textAnchor="middle" fontSize={11} fill="currentColor">{b.label}</text>
         ))}
       </svg>

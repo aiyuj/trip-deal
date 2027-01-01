@@ -5,8 +5,9 @@ import { FilterBar } from '@/components/FilterBar';
 import { DestinationCard } from '@/components/DestinationCard';
 import type { EnrichedDeal } from '@/lib/mrt/types';
 import { snapshotGeneratedAt } from '@/lib/mrt/client';
+import { formatCheckedAt } from '@/lib/format';
 
-export const revalidate = 21600;
+export const revalidate = 1800; // 스냅샷은 3시간마다 갱신(GitHub Actions), 화면은 30분마다 다시 만든다
 
 // Next 15+: searchParams는 Promise → await 필수
 export default async function Home({
@@ -45,13 +46,12 @@ export default async function Home({
     }
   }
 
-  const generatedAt = snapshotGeneratedAt();
-  const basis = generatedAt ? new Date(generatedAt).toLocaleString('ko-KR', { timeZone: 'Asia/Seoul', month: 'numeric', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : null;
+  const checkedAt = formatCheckedAt(await snapshotGeneratedAt());
 
   return (
     <main className="mx-auto max-w-2xl p-4">
       <h1 className="mb-1 text-xl font-bold">서울 출발, 지금 어디가 싸지?</h1>
-      {basis && <p className="mb-3 text-xs text-slate-400">가격 기준 {basis} (매일 갱신)</p>}
+      {checkedAt && <p className="mb-3 text-xs text-slate-400">{checkedAt} · 3시간마다 갱신</p>}
       <Suspense><FilterBar /></Suspense>
       {needsDate ? (
         <p className="mt-8 text-center text-slate-500">날짜를 선택해 주세요.</p>

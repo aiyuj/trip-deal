@@ -16,7 +16,7 @@ import { buildProductLink, buildFlightLink, flightHomeFallbackUrl } from '@/lib/
 import { formatKRW, formatDateRange } from '@/lib/format';
 import { getWeather } from '@/lib/weather';
 
-export const revalidate = 43200;
+export const revalidate = 1800;
 
 export async function generateMetadata({ params }: { params: Promise<{ iata: string }> }): Promise<Metadata> {
   const iata = (await params).iata.toUpperCase();

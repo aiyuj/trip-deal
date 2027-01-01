@@ -8,8 +8,9 @@ import { FilterBar } from '@/components/FilterBar';
 import { DestinationCard } from '@/components/DestinationCard';
 import type { EnrichedDeal } from '@/lib/mrt/types';
 import { snapshotGeneratedAt } from '@/lib/mrt/client';
+import { formatCheckedAt } from '@/lib/format';
 
-export const revalidate = 21600;
+export const revalidate = 1800; // 스냅샷은 3시간마다 갱신(GitHub Actions), 화면은 30분마다 다시 만든다
 
 // 토스 미니앱 "일본 항공권 최저가"(콘솔 53189)가 여는 페이지. 이름이 검색어와 같아야 토스 검색 유입이 붙는다.
 export const metadata: Metadata = {
@@ -43,14 +44,13 @@ export default async function JapanPage({
     deals = null;
   }
 
-  const generatedAt = snapshotGeneratedAt();
-  const basis = generatedAt ? new Date(generatedAt).toLocaleString('ko-KR', { timeZone: 'Asia/Seoul', month: 'numeric', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : null;
+  const checkedAt = formatCheckedAt(await snapshotGeneratedAt());
 
   return (
     <main className="mx-auto max-w-2xl p-4">
       <h1 className="mb-1 text-xl font-bold">일본 항공권 최저가</h1>
       <p className="mb-1 text-sm text-slate-600">인천 출발 왕복, 가장 싼 일본 도시부터 보여드려요.</p>
-      {basis && <p className="mb-3 text-xs text-slate-400">가격 기준 {basis}</p>}
+      {checkedAt && <p className="mb-3 text-xs text-slate-400">{checkedAt} · 3시간마다 갱신</p>}
       <Suspense><FilterBar basePath="/japan" allowDateMode={false} /></Suspense>
       {deals === null ? (
         <p className="mt-8 text-center text-slate-500">지금은 가격을 불러오지 못했어요. 잠시 후 다시 시도해 주세요.</p>

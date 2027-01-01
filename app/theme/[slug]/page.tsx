@@ -6,7 +6,7 @@ import { getBulkLowest, ORIGIN } from '@/lib/mrt/flights';
 import { filterAndSortDeals, enrichDeal, dedupeByDestinationName } from '@/lib/deals';
 import { DestinationCard } from '@/components/DestinationCard';
 
-export const revalidate = 21600;
+export const revalidate = 1800;
 export function generateStaticParams() { return Object.keys(themes).map(slug => ({ slug })); }
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {

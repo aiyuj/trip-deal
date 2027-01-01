@@ -26,18 +26,43 @@ export function mrtMode(): MrtMode {
 
 export interface Snapshot {
   generatedAt: string | null;
+  source?: string; // 'mcp' = 공개 MCP 수집(GitHub Actions), 없으면 파트너 API(맥)
   entries: Record<string, unknown>;
 }
 
 export const SNAPSHOT_PATH = path.join(process.cwd(), 'data', 'mrt-snapshot.json');
 const recorded: Snapshot = { generatedAt: null, entries: {} };
 
-function loadSnapshot(): Snapshot {
-  return snapshotFile as Snapshot;
+// 배포본은 번들에 든 스냅샷 대신 저장소(main)의 최신 스냅샷을 받아 쓴다 — GitHub Actions가 3시간마다
+// 커밋하므로 재배포 없이 가격이 갱신된다. 받기 실패·번들보다 오래됨이면 번들 그대로.
+// MRT_SNAPSHOT_URL='' 이면 끈다. 테스트(vitest)에서는 항상 번들만 쓴다.
+export const LIVE_SNAPSHOT_URL = 'https://raw.githubusercontent.com/aiyuj/trip-deal/main/data/mrt-snapshot.json';
+const LIVE_TTL_MS = 10 * 60 * 1000;
+let live: { at: number; snap: Snapshot } | null = null;
+let inflight: Promise<Snapshot> | null = null;
+
+async function fetchLiveSnapshot(bundled: Snapshot): Promise<Snapshot> {
+  const url = process.env.MRT_SNAPSHOT_URL ?? LIVE_SNAPSHOT_URL;
+  if (!url || process.env.VITEST) return bundled;
+  try {
+    const res = await fetch(url, { next: { revalidate: 600 }, signal: AbortSignal.timeout(8000) });
+    if (!res.ok) return bundled;
+    const { pickNewerSnapshot } = await import('./mcp');
+    return pickNewerSnapshot(bundled, await res.json()) ?? bundled;
+  } catch {
+    return bundled;
+  }
 }
 
-export function snapshotGeneratedAt(): string | null {
-  return loadSnapshot().generatedAt;
+async function loadSnapshot(): Promise<Snapshot> {
+  const bundled = snapshotFile as Snapshot;
+  if (live && Date.now() - live.at < LIVE_TTL_MS) return live.snap;
+  inflight ??= fetchLiveSnapshot(bundled).then(snap => { live = { at: Date.now(), snap }; return snap; }).finally(() => { inflight = null; });
+  return inflight;
+}
+
+export async function snapshotGeneratedAt(): Promise<string | null> {
+  return (await loadSnapshot()).generatedAt;
 }
 
 // 같은 요청은 같은 키. calendar 엔드포인트는 startDate/endDate를 무시하고 항상 "오늘부터 6일"을
@@ -94,7 +119,7 @@ export async function mrtPost<T>(apiPath: string, body: unknown, revalidate: num
     recorded.entries[key] = data;
     return data;
   }
-  const entries = loadSnapshot().entries;
+  const entries = (await loadSnapshot()).entries;
   if (key in entries) return entries[key] as T;
   throw new MrtApiError(503, `MRT snapshot has no entry for ${apiPath}`);
 }

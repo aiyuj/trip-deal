@@ -101,7 +101,7 @@ export default async function Detail({ params }: { params: Promise<{ iata: strin
       {stays.length > 0 && (
         <section className="mt-6">
           <h2 className="mb-2 flex items-center gap-2 text-[15px] font-bold">이 도시 숙소 <span className="rounded bg-paper px-1.5 py-0.5 text-[11px] font-medium text-mute ring-1 ring-line">제휴 광고</span></h2>
-          <ProductList accommodations={stays} linkFor={id => buildProductLink(id)} />
+          <ProductList accommodations={stays} linkFor={id => buildProductLink(id)} dest={iata} />
         </section>
       )}
 
@@ -111,7 +111,7 @@ export default async function Detail({ params }: { params: Promise<{ iata: strin
             <span className="shrink-0 rounded bg-paper px-1.5 py-0.5 text-[11px] font-semibold ring-1 ring-line">제휴 광고</span>
             <span className="min-w-0">카드 할인가가 섞여 있어 예약 화면 가격이 우선이에요</span>
           </p>
-          <OutboundLink href={flightHref} label={`${name} 항공권 보러가기`} eventName="flight_outbound" />
+          <OutboundLink href={flightHref} label={`${name} 항공권 보러가기`} eventName="buy_click" params={{ target: 'flight', dest: iata, fallback: !cheapest?.returnDate }} />
         </div>
       </div>
     </main>
